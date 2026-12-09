@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
 from app.main import app          # adjust to your module path
-from app.database import get_db   # adjust to where get_db lives
+from app.core.database import get_db   # adjust to where get_db lives
+from datetime import datetime, timezone
 
 
 @pytest.fixture
@@ -48,3 +49,79 @@ def test_health_db_failure_raises(mock_db):
 
     app.dependency_overrides.clear()
     assert response.status_code == 500
+
+#test case for create_note endpoint
+
+def test_create_note_success(client, mock_db):
+    mock_db.refresh.side_effect = lambda note: (
+        setattr(note, "id", 1),
+        setattr(note, "created_at", datetime.now(timezone.utc))
+    )
+    response = client.post("/notes", json={"title": "Test Note", "content": "Test Content"})
+
+    assert response.status_code == 201
+    data = response.json()
+
+    assert data["id"] == 1
+    assert data["title"] == "Test Note"
+    assert data["content"] == "Test Content"
+    assert data["created_at"] is not None 
+
+    mock_db.add.assert_called_once()
+    mock_db.commit.assert_called_once()
+    mock_db.refresh.assert_called_once()
+
+def test_create_note_invalid_payload(client):
+    response = client.post("/notes", json={"title": "", "content": "Test Content"})
+    assert response.status_code == 422
+    data = response.json()
+    error = data["detail"][0]
+    assert error["loc"] == ["body", "title"]
+    assert error["msg"] == "String should have at least 1 character"
+
+def test_create_note_empty_content(client, mock_db):
+    mock_db.refresh.side_effect = lambda note: (
+        setattr(note, "id", 2),
+        setattr(note, "created_at", datetime.now(timezone.utc))
+    )
+    response = client.post("/notes", json={"title": "Note with no content"})
+
+    assert response.status_code == 201
+    data = response.json()
+
+    assert data["id"] == 2
+    assert data["title"] == "Note with no content"
+    assert data["content"] is None
+    assert data["created_at"] is not None
+
+    mock_db.add.assert_called_once()
+    mock_db.commit.assert_called_once()
+    mock_db.refresh.assert_called_once()
+
+def test_create_note_missing_title(client):
+    response = client.post("/notes", json={"content": "Content without title"})
+    assert response.status_code == 422
+    data = response.json()
+    error = data["detail"][0]
+    assert error["loc"] == ["body", "title"]
+    assert error["msg"] == "Field required"
+
+def test_create_note_missing_content(client, mock_db):
+    mock_db.refresh.side_effect = lambda note: (
+        setattr(note, "id", 3),
+        setattr(note, "created_at", datetime.now(timezone.utc))
+    )
+    response = client.post("/notes", json={"title": "Title without content"})
+
+    assert response.status_code == 201
+    data = response.json()
+
+    assert data["id"] == 3
+    assert data["title"] == "Title without content"
+    assert data["content"] is None
+    assert data["created_at"] is not None
+
+    mock_db.add.assert_called_once()
+    mock_db.commit.assert_called_once()
+    mock_db.refresh.assert_called_once()
+

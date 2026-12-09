@@ -6,8 +6,8 @@ from sqlalchemy import pool
 from alembic import context
 
 #set database url
-from app.config import settings
-from app.database import Base
+from app.core.config import settings
+from app.core.database import Base
 from app import models
 
 config = context.config

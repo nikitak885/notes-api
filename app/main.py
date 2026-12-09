@@ -2,7 +2,8 @@ from fastapi import Depends, FastAPI, HTTPException, Response, status
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import models, schemas
+from app.schemas import schemas
+from app.models import models
 from app.core.database import get_db
 
 app = FastAPI(title="Notes API", version="1.0.0")

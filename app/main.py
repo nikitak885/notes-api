@@ -3,7 +3,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app import models, schemas
-from app.database import get_db
+from app.core.database import get_db
 
 app = FastAPI(title="Notes API", version="1.0.0")
 
@@ -15,3 +15,11 @@ def health(db: Session = Depends(get_db)):
     return {"status":"ok"}
 
 
+@app.post("/notes", response_model=schemas.NoteOut, status_code=status.HTTP_201_CREATED)
+def create_note(note: schemas.NoteCreate, db: Session = Depends(get_db)):
+    """ Create a new note in the database."""
+    note = models.Note(title=note.title, content=note.content)
+    db.add(note)
+    db.commit()
+    db.refresh(note)
+    return note

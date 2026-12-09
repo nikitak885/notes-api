@@ -4,7 +4,7 @@ from sqlalchemy import String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 from typing import Optional
 
-from app.database import Base
+from app.core.database import Base
 
 class Note(Base):
     __tablename__ = "notes"

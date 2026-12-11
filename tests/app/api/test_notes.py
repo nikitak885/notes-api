@@ -5,8 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
-from app.main import app          # adjust to your module path
-from app.core.database import get_db   # adjust to where get_db lives
+from app.main import app          
+from app.core.database import get_db   
 from datetime import datetime, timezone
 
 
@@ -31,7 +31,7 @@ def test_health_returns_ok(client, mock_db):
 
 
 def test_health_executes_select_1(client, mock_db):
-    client.get("/health")
+    client.get("/ready")
 
     mock_db.execute.assert_called_once()
     executed_stmt = mock_db.execute.call_args[0][0]
@@ -45,7 +45,7 @@ def test_health_db_failure_raises(mock_db):
 
     # raise_server_exceptions=False so we get a 500 response instead of the exception
     with TestClient(app, raise_server_exceptions=False) as c:
-        response = c.get("/health")
+        response = c.get("/ready")
 
     app.dependency_overrides.clear()
     assert response.status_code == 500

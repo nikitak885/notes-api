@@ -1,26 +1,21 @@
-from fastapi import Depends, FastAPI, HTTPException, Response, status
-from sqlalchemy import select, text
-from sqlalchemy.orm import Session
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-from app.schemas import schemas
-from app.models import models
-from app.core.database import get_db
-
-app = FastAPI(title="Notes API", version="1.0.0")
+from app.api.routes import health, notes
+from app.exceptions import NotFoundError
 
 
-@app.get("/health")
-def health(db: Session = Depends(get_db)):
-    """ Health check endpoint to verify the API is running and the database connection is working."""
-    db.execute(text("SELECT 1"))
-    return {"status":"ok"}
+def create_app() -> FastAPI:
+    app = FastAPI(title="Notes API", version="1.0.0")
+
+    app.include_router(health.router)
+    app.include_router(notes.router)
+
+    @app.exception_handler(NotFoundError)
+    async def not_found_handler(request: Request, exc: NotFoundError):
+        return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+    return app
 
 
-@app.post("/notes", response_model=schemas.NoteOut, status_code=status.HTTP_201_CREATED)
-def create_note(note: schemas.NoteCreate, db: Session = Depends(get_db)):
-    """ Create a new note in the database."""
-    note = models.Note(title=note.title, content=note.content)
-    db.add(note)
-    db.commit()
-    db.refresh(note)
-    return note
+app = create_app()

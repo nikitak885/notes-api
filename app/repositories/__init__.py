@@ -1,4 +1,5 @@
 from app.repositories.base import NoteRepository
-from app.repositories.note_repository import NoteRepository   
+from app.repositories.note_repository import SQLNoteRepository
 
-__all__ = ["NoteRepository"]
+
+__all__ = ["SQLNoteRepository"]

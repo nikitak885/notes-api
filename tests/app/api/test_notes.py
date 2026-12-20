@@ -57,7 +57,7 @@ def test_create_note_success(client, mock_db):
         setattr(note, "id", 1),
         setattr(note, "created_at", datetime.now(timezone.utc))
     )
-    response = client.post("/notes", json={"title": "Test Note", "content": "Test Content"})
+    response = client.post("/api/v1/createnotes", json={"title": "Test Note", "content": "Test Content"})
 
     assert response.status_code == 201
     data = response.json()
@@ -72,7 +72,7 @@ def test_create_note_success(client, mock_db):
     mock_db.refresh.assert_called_once()
 
 def test_create_note_invalid_payload(client):
-    response = client.post("/notes", json={"title": "", "content": "Test Content"})
+    response = client.post("/api/v1/createnotes", json={"title": "", "content": "Test Content"})
     assert response.status_code == 422
     data = response.json()
     error = data["detail"][0]
@@ -84,7 +84,7 @@ def test_create_note_empty_content(client, mock_db):
         setattr(note, "id", 2),
         setattr(note, "created_at", datetime.now(timezone.utc))
     )
-    response = client.post("/notes", json={"title": "Note with no content"})
+    response = client.post("/api/v1/createnotes", json={"title": "Note with no content"})
 
     assert response.status_code == 201
     data = response.json()
@@ -99,7 +99,7 @@ def test_create_note_empty_content(client, mock_db):
     mock_db.refresh.assert_called_once()
 
 def test_create_note_missing_title(client):
-    response = client.post("/notes", json={"content": "Content without title"})
+    response = client.post("/api/v1/createnotes", json={"content": "Content without title"})
     assert response.status_code == 422
     data = response.json()
     error = data["detail"][0]
@@ -111,7 +111,7 @@ def test_create_note_missing_content(client, mock_db):
         setattr(note, "id", 3),
         setattr(note, "created_at", datetime.now(timezone.utc))
     )
-    response = client.post("/notes", json={"title": "Title without content"})
+    response = client.post("/api/v1/createnotes", json={"title": "Title without content"})
 
     assert response.status_code == 201
     data = response.json()

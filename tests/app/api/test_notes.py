@@ -9,6 +9,8 @@ from app.main import app
 from app.core.database import get_db   
 from datetime import datetime, timezone
 
+from app.services import NoteService
+
 
 @pytest.fixture
 def mock_db():
@@ -125,3 +127,19 @@ def test_create_note_missing_content(client, mock_db):
     mock_db.commit.assert_called_once()
     mock_db.refresh.assert_called_once()
 
+def test_get_note(client : TestClient, mock_db :MagicMock ):
+    excepted_notes = [
+        {"id": 1, "title": "First Note", "content": "Hello world","created_at": "2026-12-20T10:00:00Z"},
+        {"id": 2, "title": "Second Note", "content": "FastAPI testing", "created_at": "2026-12-20T10:00:00Z"},
+    ]
+    mock_db.query.return_value.all.return_value = excepted_notes
+    response = client.get("/api/v1/readnotes")
+    #response = client.get("/api/v1/readnotes")
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+    assert response.json() == excepted_notes
+
+def test_get_note_not_found(client: TestClient, mock_db :MagicMock ):
+    mock_db.refresh.side_effect = lambda note: setattr(note, "id", 2)
+    response = client.get("/api/v1/readnotes/1")
+    assert response.status_code == 404

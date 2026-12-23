@@ -1,7 +1,3 @@
-import pytest
-from sqlalchemy import inspect
-from sqlalchemy.exc import IntegrityError
-
 from app.models.models import Note
 
 def test_note_table_name():
